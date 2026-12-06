@@ -1,0 +1,15 @@
+# Changes here will be overwritten by Copier
+_commit: d0367ae
+_src_path: https://github.com/python-project-templates/base.git
+add_c_abi: false
+add_docs: true
+add_extension: rust
+add_pyodide: false
+add_wiki: false
+email: dev@1kbgz.com
+github: 1kbgz
+project_description: Redis keys and streams through fsspec
+project_name: fsspec-redis
+python_version_primary: '3.11'
+team: the fsspec-redis authors
+use_abi3: true

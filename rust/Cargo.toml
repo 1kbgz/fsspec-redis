@@ -1,0 +1,17 @@
+[package]
+name = "fsspec_redis"
+version = "0.1.0"
+authors = ["the fsspec-redis authors <dev@1kbgz.com>"]
+edition = "2021"
+license = "Apache-2.0"
+readme = "../README.md"
+repository = "https://github.com/1kbgz/fsspec-redis"
+description = "Redis keys and streams through fsspec"
+
+[lib]
+name = "fsspec_redis"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+

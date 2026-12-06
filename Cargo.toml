@@ -1,0 +1,18 @@
+[package]
+name = "fsspec_redis_py"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "fsspec_redis"
+path = "rust/python/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+fsspec_redis = { path = "./rust", version = "*" }
+pyo3 = { version = "0.30.1", features = ["abi3", "multiple-pymethods"] }
+
+[profile.release]
+panic = 'abort'
+lto = true
