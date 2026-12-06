@@ -81,9 +81,17 @@ jobs:
         run: make build
         if: matrix.target == 'native'
 
+      - name: Install Redis for integration tests
+        if: runner.os == 'Linux'
+        run: command -v redis-server || (sudo apt-get update && sudo apt-get install -y redis-server)
+
       - name: Test
         run: make coverage
-        if: matrix.target == 'native'
+        if: matrix.target == 'native' && runner.os == 'Linux'
+
+      - name: Test native package
+        run: make test
+        if: matrix.target == 'native' && runner.os != 'Linux'
 
       - name: Build and test Pyodide wheel
         run: make test-pyodide

@@ -1,6 +1,7 @@
 [build-system]
 requires = [
     "hatchling",
+    "fsspec-rs>=0.4.1,<0.5",
     "hatch-rs>=0.6.1",
 ]
 build-backend = "hatchling.build"
@@ -30,7 +31,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 
-dependencies = []
+dependencies = ["fsspec", "fsspec-rs>=0.4.1,<0.5"]
 
 [project.optional-dependencies]
 develop = [
@@ -45,6 +46,7 @@ develop = [
     "mdformat-myst",
     "mdformat-tables>=1",
     "pytest",
+    "redis>=5",
     "pytest-cov",
     "ruff",
     "twine",
@@ -52,6 +54,10 @@ develop = [
     "uv",
     "wheel",
 ]
+
+[project.entry-points."fsspec.specs"]
+"redis+kv" = "fsspec_redis:RedisFileSystem"
+"redis+stream" = "fsspec_redis:RedisStreamFileSystem"
 
 [project.scripts]
 
@@ -105,20 +111,24 @@ rustup show
 before-build = "cargo clean --manifest-path {package}/Cargo.toml && rm -f {package}/fsspec_redis/*.so"
 environment = {PATH="$HOME/.cargo/bin:$PATH", CARGO_TERM_COLOR="always"}
 skip = "*i686* *musllinux*"
+# libfsspec comes from the fsspec_rs package the extension's rpath points at.
+repair-wheel-command = "auditwheel repair --exclude 'libfsspec.so*' -w {dest_dir} {wheel}"
 
 [tool.cibuildwheel.macos]
 environment = {PATH="$HOME/.cargo/bin:$PATH", CARGO_TERM_COLOR="always", MACOS_DEPLOYMENT_TARGET=11.0}
 archs = "arm64"
+repair-wheel-command = "bash {project}/scripts/repair-macos-wheel.sh {delocate_archs} {dest_dir} {wheel}"
 
 [tool.cibuildwheel.windows]
 environment = {PATH="$UserProfile\\.cargo\bin;$PATH", CARGO_TERM_COLOR="always"}
 skip = "*win32 *arm64"
+repair-wheel-command = "delvewheel repair --exclude fsspec.dll -w {dest_dir} {wheel}"
 
 
 [tool.coverage.run]
 branch = true
 omit = [
-    "fsspec_redis/tests/integration/*",
+    "fsspec_redis/tests/*",
 ]
 
 [tool.coverage.report]
@@ -139,6 +149,22 @@ abi3 = true
 module = "fsspec_redis"
 path = "."
 env = { PYO3_BUILD_EXTENSION_MODULE = "1" }
+
+[[tool.hatch.build.hooks.hatch-rs.artifacts]]
+name = "fsspec"
+python-package = "fsspec_rs"
+
+[[tool.hatch.build.hooks.hatch-rs.artifacts]]
+name = "fsspec_redis"
+manifest = "Cargo.toml"
+destination = "fsspec_redis/{python_extension_name}"
+links = ["fsspec"]
+
+[tool.hatch.build.hooks.hatch-rs.artifacts.library-source-features]
+bundled = ["capi"]
+external = ["capi"]
+static = ["direct"]
+direct = ["direct"]
 
 [tool.hatch.build.targets.sdist]
 packages = [
@@ -209,4 +235,5 @@ title = "fsspec-redis"
 root = "README.md"
 pages = []
 use-autoapi = true
+autoapi-ignore = ["*/tests/*"]
 
