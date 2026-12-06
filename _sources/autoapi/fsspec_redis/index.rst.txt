@@ -1,0 +1,30 @@
+fsspec_redis
+============
+
+.. py:module:: fsspec_redis
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/fsspec_redis/fsspec_redis/index
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   fsspec_redis.__version__
+
+
+Package Contents
+----------------
+
+.. py:data:: __version__
+   :value: '0.1.0'
+
+

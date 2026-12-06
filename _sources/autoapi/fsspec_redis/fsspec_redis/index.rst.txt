@@ -1,0 +1,19 @@
+fsspec_redis.fsspec_redis
+=========================
+
+.. py:module:: fsspec_redis.fsspec_redis
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   fsspec_redis.fsspec_redis.Example
+
+
+Module Contents
+---------------
+
+.. py:class:: Example(value: str)
+
