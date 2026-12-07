@@ -13,6 +13,14 @@ crate-type = ["cdylib"]
 fsspec_redis = { path = "./rust", version = "*" }
 pyo3 = { version = "0.30.1", features = ["abi3", "multiple-pymethods"] }
 
+fsspec_rs = { version = "0.4.1", default-features = false }
+fsspec_sys = { version = "0.4.1", optional = true }
+
+[features]
+default = ["capi"]
+capi = ["dep:fsspec_sys"]
+direct = []
+
 [profile.release]
 panic = 'abort'
 lto = true
