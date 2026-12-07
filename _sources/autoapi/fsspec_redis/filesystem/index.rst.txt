@@ -310,7 +310,7 @@ Module Contents
    Bases: :py:obj:`RedisFileSystem`
 
 
-   Read one bounded page of stream entries, optionally after a Redis entry ID.
+   Append stream entries, read pages by ID, and open consumer-group workers.
 
    Create and configure file-system instance
 
@@ -352,6 +352,24 @@ Module Contents
    .. py:method:: read_entries(path, *, after=None, count=100)
 
       Return (ID, ordered field/value pairs). Field names and values are bytes.
+
+
+
+   .. py:method:: append_entry(path: str, fields: collections.abc.Sequence[tuple[bytes, bytes]]) -> str
+
+      Append ordered binary field/value pairs and return the assigned Redis ID.
+
+
+
+   .. py:method:: create_group(path: str, group: str, *, start: str = '0-0') -> bool
+
+      Create the stream and group if needed. Return False for an existing group.
+
+
+
+   .. py:method:: consumer(path: str, group: str, name: str) -> fsspec_redis.fsspec_redis.RedisConsumer
+
+      Open a worker handle for an existing group.
 
 
 

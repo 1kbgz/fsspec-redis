@@ -212,6 +212,27 @@
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_redis.RedisStreamFileSystem.read_entries">RedisStreamFileSystem.read_entries()</a>
   </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem.append_entry">RedisStreamFileSystem.append_entry()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem.create_group">RedisStreamFileSystem.create_group()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem.consumer">RedisStreamFileSystem.consumer()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_redis.RedisConsumer">RedisConsumer</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisConsumer.read">RedisConsumer.read()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisConsumer.reclaim">RedisConsumer.reclaim()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisConsumer.ack">RedisConsumer.ack()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -247,7 +268,10 @@
 <td><p>Read and write Redis strings as byte objects. Slashes group keys into prefixes.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#fsspec_redis.RedisStreamFileSystem" title="fsspec_redis.RedisStreamFileSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RedisStreamFileSystem</span></code></a></p></td>
-<td><p>Read one bounded page of stream entries, optionally after a Redis entry ID.</p></td>
+<td><p>Append stream entries, read pages by ID, and open consumer-group workers.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_redis.RedisConsumer" title="fsspec_redis.RedisConsumer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RedisConsumer</span></code></a></p></td>
+<td><p></p></td>
 </tr>
 </tbody>
 </table>
@@ -494,7 +518,7 @@ compression from the filename suffix.</p></li>
 <dt class="sig sig-object py" id="fsspec_redis.RedisStreamFileSystem">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_redis.</span></span><span class="sig-name descname"><span class="pre">RedisStreamFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endpoint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'localhost:6379/0'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tls</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisStreamFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisStreamFileSystem" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#fsspec_redis.RedisFileSystem" title="fsspec_redis.RedisFileSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RedisFileSystem</span></code></a></p>
-<p>Read one bounded page of stream entries, optionally after a Redis entry ID.</p>
+<p>Append stream entries, read pages by ID, and open consumer-group workers.</p>
 <p>Create and configure file-system instance</p>
 <p>Instances may be cachable, so if similar enough arguments are seen
 a new instance is not required. The token attribute exists to allow
@@ -536,6 +560,44 @@ storing this instance.</p></li>
 <span class="sig-name descname"><span class="pre">read_entries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">after</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisStreamFileSystem.read_entries"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisStreamFileSystem.read_entries" title="Link to this definition">¶</a></dt>
 <dd><p>Return (ID, ordered field/value pairs). Field names and values are bytes.</p>
 </dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisStreamFileSystem.append_entry">
+<span class="sig-name descname"><span class="pre">append_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fields</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bytes</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisStreamFileSystem.append_entry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisStreamFileSystem.append_entry" title="Link to this definition">¶</a></dt>
+<dd><p>Append ordered binary field/value pairs and return the assigned Redis ID.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisStreamFileSystem.create_group">
+<span class="sig-name descname"><span class="pre">create_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'0-0'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisStreamFileSystem.create_group"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisStreamFileSystem.create_group" title="Link to this definition">¶</a></dt>
+<dd><p>Create the stream and group if needed. Return False for an existing group.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisStreamFileSystem.consumer">
+<span class="sig-name descname"><span class="pre">consumer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="fsspec_redis/index.html#fsspec_redis.fsspec_redis.RedisConsumer" title="fsspec_redis.fsspec_redis.RedisConsumer"><span class="pre">fsspec_redis.fsspec_redis.RedisConsumer</span></a></span></span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisStreamFileSystem.consumer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisStreamFileSystem.consumer" title="Link to this definition">¶</a></dt>
+<dd><p>Open a worker handle for an existing group.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_redis.RedisConsumer">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_redis.</span></span><span class="sig-name descname"><span class="pre">RedisConsumer</span></span><a class="headerlink" href="#fsspec_redis.RedisConsumer" title="Link to this definition">¶</a></dt>
+<dd><dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisConsumer.read">
+<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">_Entry</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#fsspec_redis.RedisConsumer.read" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisConsumer.reclaim">
+<span class="sig-name descname"><span class="pre">reclaim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_idle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'0-0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">_Entry</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#fsspec_redis.RedisConsumer.reclaim" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisConsumer.ack">
+<span class="sig-name descname"><span class="pre">ack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#fsspec_redis.RedisConsumer.ack" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
 
 </dd></dl>
 
@@ -652,6 +714,27 @@ storing this instance.</p></li>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_redis.RedisStreamFileSystem.read_entries">RedisStreamFileSystem.read_entries()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem.append_entry">RedisStreamFileSystem.append_entry()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem.create_group">RedisStreamFileSystem.create_group()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem.consumer">RedisStreamFileSystem.consumer()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_redis.RedisConsumer">RedisConsumer</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisConsumer.read">RedisConsumer.read()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisConsumer.reclaim">RedisConsumer.reclaim()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisConsumer.ack">RedisConsumer.ack()</a>
   </li>
 </ul>
 

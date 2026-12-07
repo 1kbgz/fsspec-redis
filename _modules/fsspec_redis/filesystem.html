@@ -548,10 +548,11 @@ window.runMermaid = runMermaid;</script>
       <div class="fd-prose">
   <h1>Source code for fsspec_redis.filesystem</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">fsspec.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractFileSystem</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.fsspec_redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RustRedis</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.fsspec_redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RedisConsumer</span><span class="p">,</span> <span class="n">RustRedis</span>
 
 
 <div class="viewcode-block" id="_metadata">
@@ -750,7 +751,7 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="RedisStreamFileSystem">
 <a class="viewcode-back" href="../../autoapi/fsspec_redis/index.html#fsspec_redis.filesystem.RedisStreamFileSystem">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RedisStreamFileSystem</span><span class="p">(</span><span class="n">RedisFileSystem</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Read one bounded page of stream entries, optionally after a Redis entry ID."""</span>
+<span class="w">    </span><span class="sd">"""Append stream entries, read pages by ID, and open consumer-group workers."""</span>
 
     <span class="n">protocol</span> <span class="o">=</span> <span class="s2">"redis+stream"</span>
 
@@ -765,6 +766,27 @@ window.runMermaid = runMermaid;</script>
     <span class="k">def</span><span class="w"> </span><span class="nf">read_entries</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">after</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Return (ID, ordered field/value pairs). Field names and values are bytes."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">entries</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">after</span><span class="p">,</span> <span class="n">count</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RedisStreamFileSystem.append_entry">
+<a class="viewcode-back" href="../../autoapi/fsspec_redis/index.html#fsspec_redis.filesystem.RedisStreamFileSystem.append_entry">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">append_entry</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fields</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Append ordered binary field/value pairs and return the assigned Redis ID."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">append_entry</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">fields</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RedisStreamFileSystem.create_group">
+<a class="viewcode-back" href="../../autoapi/fsspec_redis/index.html#fsspec_redis.filesystem.RedisStreamFileSystem.create_group">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">group</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"0-0"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Create the stream and group if needed. Return False for an existing group."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">create_group</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">group</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RedisStreamFileSystem.consumer">
+<a class="viewcode-back" href="../../autoapi/fsspec_redis/index.html#fsspec_redis.filesystem.RedisStreamFileSystem.consumer">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">consumer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">group</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RedisConsumer</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Open a worker handle for an existing group."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">consumer</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">group</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></div>
 </div>
 
 </pre></div>

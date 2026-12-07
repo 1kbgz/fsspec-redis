@@ -4,16 +4,29 @@ fsspec_redis.fsspec_redis
 .. py:module:: fsspec_redis.fsspec_redis
 
 
+Attributes
+----------
+
+.. autoapisummary::
+
+   fsspec_redis.fsspec_redis._Entry
+
+
 Classes
 -------
 
 .. autoapisummary::
 
    fsspec_redis.fsspec_redis.RustRedis
+   fsspec_redis.fsspec_redis.RedisConsumer
 
 
 Module Contents
 ---------------
+
+.. py:type:: _Entry
+   :canonical: tuple[str, list[tuple[bytes, bytes]]]
+
 
 .. py:class:: RustRedis(stream: bool, scope: str, options: dict[str, str])
 
@@ -32,6 +45,26 @@ Module Contents
    .. py:method:: info(key: str) -> tuple[str, int, bool]
 
 
-   .. py:method:: entries(key: str, after: str | None, count: int) -> list[tuple[str, list[tuple[bytes, bytes]]]]
+   .. py:method:: entries(key: str, after: str | None, count: int) -> list[_Entry]
+
+
+   .. py:method:: append_entry(key: str, fields: collections.abc.Sequence[tuple[bytes, bytes]]) -> str
+
+
+   .. py:method:: create_group(key: str, group: str, start: str) -> bool
+
+
+   .. py:method:: consumer(key: str, group: str, name: str) -> RedisConsumer
+
+
+.. py:class:: RedisConsumer
+
+   .. py:method:: read(*, count: int = 100) -> list[_Entry]
+
+
+   .. py:method:: reclaim(*, min_idle: float, start: str = '0-0', count: int = 100) -> tuple[str, list[_Entry], list[str]]
+
+
+   .. py:method:: ack(id: str) -> bool
 
 

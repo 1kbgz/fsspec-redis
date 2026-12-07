@@ -140,6 +140,9 @@
     <a href="#read-a-page-from-a-stream">Read a page from a stream</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#process-entries-with-a-consumer-group">Process entries with a consumer group</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#rust">Rust</a>
   </li>
 </ul>
@@ -175,10 +178,12 @@
 </section>
 <section id="read-a-page-from-a-stream">
 <h2>Read a page from a stream<a class="headerlink" href="#read-a-page-from-a-stream" title="Link to this heading">¶</a></h2>
-<p>Add two entries with <code class="docutils literal notranslate"><span class="pre">redis-cli</span> <span class="pre">XADD</span> <span class="pre">orders</span> <span class="pre">'*'</span> <span class="pre">status</span> <span class="pre">paid</span></code> and <code class="docutils literal notranslate"><span class="pre">redis-cli</span> <span class="pre">XADD</span> <span class="pre">orders</span> <span class="pre">'*'</span> <span class="pre">status</span> <span class="pre">shipped</span></code>. Open the stream with <code class="docutils literal notranslate"><span class="pre">redis+stream</span></code>. Each entry contains its Redis ID and an ordered list of binary field/value pairs, including repeated fields.</p>
+<p>Open the stream with <code class="docutils literal notranslate"><span class="pre">redis+stream</span></code>. Each entry contains its Redis ID and an ordered list of binary field/value pairs, including repeated fields.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">fsspec</span>
 
 <span class="n">fs</span><span class="p">,</span> <span class="n">key</span> <span class="o">=</span> <span class="n">fsspec</span><span class="o">.</span><span class="n">core</span><span class="o">.</span><span class="n">url_to_fs</span><span class="p">(</span><span class="s2">"redis+stream://localhost:6379/0/orders"</span><span class="p">)</span>
+<span class="n">fs</span><span class="o">.</span><span class="n">append_entry</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">[(</span><span class="sa">b</span><span class="s2">"status"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"paid"</span><span class="p">)])</span>
+<span class="n">fs</span><span class="o">.</span><span class="n">append_entry</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">[(</span><span class="sa">b</span><span class="s2">"status"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"shipped"</span><span class="p">)])</span>
 <span class="n">entries</span> <span class="o">=</span> <span class="n">fs</span><span class="o">.</span><span class="n">read_entries</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="k">if</span> <span class="n">entries</span><span class="p">:</span>
     <span class="n">entry_id</span><span class="p">,</span> <span class="n">fields</span> <span class="o">=</span> <span class="n">entries</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -188,6 +193,33 @@
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">after</span></code> is exclusive. Reads return up to 100 entries by default and accept a <code class="docutils literal notranslate"><span class="pre">count</span></code> from 1 through 1000. For a file-like page, use <code class="docutils literal notranslate"><span class="pre">fsspec.open(url,</span> <span class="pre">&quot;rb&quot;,</span> <span class="pre">after=entry_id,</span> <span class="pre">count=100)</span></code>. Each JSON line has an <code class="docutils literal notranslate"><span class="pre">id</span></code> and a <code class="docutils literal notranslate"><span class="pre">fields</span></code> array of base64-encoded pairs. Reads use <code class="docutils literal notranslate"><span class="pre">XRANGE</span></code> and leave consumer-group delivery and acknowledgements untouched. Trimming or expiration can remove entries between reads.</p>
 <p>Both protocols accept <code class="docutils literal notranslate"><span class="pre">username</span></code>, <code class="docutils literal notranslate"><span class="pre">password</span></code>, and <code class="docutils literal notranslate"><span class="pre">tls=True</span></code> as storage options. Pass credentials separately from the URL. The Redis ACL must allow the requested commands, including <code class="docutils literal notranslate"><span class="pre">EVAL_RO</span></code> for metadata and stream reads and <code class="docutils literal notranslate"><span class="pre">EVAL</span></code> for type-checked mutations.</p>
+</section>
+<section id="process-entries-with-a-consumer-group">
+<h2>Process entries with a consumer group<a class="headerlink" href="#process-entries-with-a-consumer-group" title="Link to this heading">¶</a></h2>
+<p>Create a group once and give each running worker a distinct name. By default the group reads from the beginning. Pass <code class="docutils literal notranslate"><span class="pre">start=&quot;$&quot;</span></code> to receive future entries, or a full Redis ID to begin after that entry. Repeating <code class="docutils literal notranslate"><span class="pre">create_group</span></code> returns <code class="docutils literal notranslate"><span class="pre">False</span></code> and preserves the group’s position.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fs</span><span class="o">.</span><span class="n">create_group</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="s2">"billing"</span><span class="p">)</span>
+<span class="n">worker</span> <span class="o">=</span> <span class="n">fs</span><span class="o">.</span><span class="n">consumer</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="s2">"billing"</span><span class="p">,</span> <span class="s2">"worker-a"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">entry_id</span><span class="p">,</span> <span class="n">fields</span> <span class="ow">in</span> <span class="n">worker</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+    <span class="n">process_order</span><span class="p">(</span><span class="n">entry_id</span><span class="p">,</span> <span class="n">fields</span><span class="p">)</span>  <span class="c1"># application code</span>
+    <span class="n">worker</span><span class="o">.</span><span class="n">ack</span><span class="p">(</span><span class="n">entry_id</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">read</span></code> returns immediately with up to 1000 new entries. After a crash, another worker can claim deliveries that have been idle for at least <code class="docutils literal notranslate"><span class="pre">min_idle</span></code> seconds. Choose an interval longer than normal processing time. Continue from the returned cursor until it reaches <code class="docutils literal notranslate"><span class="pre">&quot;0-0&quot;</span></code>, including when a page contains no entries.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">worker</span> <span class="o">=</span> <span class="n">fs</span><span class="o">.</span><span class="n">consumer</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="s2">"billing"</span><span class="p">,</span> <span class="s2">"worker-b"</span><span class="p">)</span>
+<span class="n">cursor</span> <span class="o">=</span> <span class="s2">"0-0"</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">cursor</span><span class="p">,</span> <span class="n">entries</span><span class="p">,</span> <span class="n">deleted</span> <span class="o">=</span> <span class="n">worker</span><span class="o">.</span><span class="n">reclaim</span><span class="p">(</span><span class="n">min_idle</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">cursor</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">entry_id</span> <span class="ow">in</span> <span class="n">deleted</span><span class="p">:</span>
+        <span class="n">record_missing_order</span><span class="p">(</span><span class="n">entry_id</span><span class="p">)</span>  <span class="c1"># trimmed or deleted before recovery</span>
+    <span class="k">for</span> <span class="n">entry_id</span><span class="p">,</span> <span class="n">fields</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">:</span>
+        <span class="n">process_order</span><span class="p">(</span><span class="n">entry_id</span><span class="p">,</span> <span class="n">fields</span><span class="p">)</span>
+        <span class="n">worker</span><span class="o">.</span><span class="n">ack</span><span class="p">(</span><span class="n">entry_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cursor</span> <span class="o">==</span> <span class="s2">"0-0"</span><span class="p">:</span>
+        <span class="k">break</span>
+</pre></div>
+</div>
+<p>Delivery is at least once while Redis retains the entries and group state. A worker can finish processing and crash before acknowledging. Use the stream key and entry ID to deduplicate repeated work. Acknowledgment applies to the group and leaves the entry available to other groups and ordinary scans. Redis assigns a fresh ID to each append, so retrying an append after a lost response can produce a second entry.</p>
+<p>The Redis ACL must allow <code class="docutils literal notranslate"><span class="pre">XADD</span></code> for producers, <code class="docutils literal notranslate"><span class="pre">XGROUP</span> <span class="pre">CREATE</span></code> for group setup and <code class="docutils literal notranslate"><span class="pre">XREADGROUP</span></code>, <code class="docutils literal notranslate"><span class="pre">XAUTOCLAIM</span></code> and <code class="docutils literal notranslate"><span class="pre">XACK</span></code> for workers.</p>
 </section>
 <section id="rust">
 <h2>Rust<a class="headerlink" href="#rust" title="Link to this heading">¶</a></h2>
@@ -230,6 +262,9 @@
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#read-a-page-from-a-stream">Read a page from a stream</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#process-entries-with-a-consumer-group">Process entries with a consumer group</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#rust">Rust</a>
