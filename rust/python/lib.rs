@@ -1,4 +1,6 @@
-use ::fsspec_redis::{Entry, RedisFactory, RedisFs, View};
+use std::time::Duration;
+
+use ::fsspec_redis::{ClaimPage, Entry, RedisConsumer, RedisFactory, RedisFs, View};
 use fsspec_rs::{FileInfo, FileSystem, FsError, FsOptions};
 use pyo3::exceptions::{
     PyFileExistsError, PyFileNotFoundError, PyNotImplementedError, PyOSError, PyPermissionError,
@@ -50,6 +52,25 @@ impl RustRedis {
             .map(|rows| rows.into_iter().map(metadata).collect())
             .map_err(error)
     }
+    fn append_entry(
+        &self,
+        py: Python<'_>,
+        key: &str,
+        fields: Vec<(Vec<u8>, Vec<u8>)>,
+    ) -> PyResult<String> {
+        py.detach(|| self.0.append_entry(key, &fields))
+            .map_err(error)
+    }
+    fn create_group(&self, py: Python<'_>, key: &str, group: &str, start: &str) -> PyResult<bool> {
+        py.detach(|| self.0.create_group(key, group, start))
+            .map_err(error)
+    }
+    fn consumer(&self, key: &str, group: &str, name: &str) -> PyResult<PyRedisConsumer> {
+        self.0
+            .consumer(key, group, name)
+            .map(PyRedisConsumer)
+            .map_err(error)
+    }
     #[pyo3(signature=(key,after,count))]
     fn entries(
         &self,
@@ -63,6 +84,38 @@ impl RustRedis {
     }
 }
 
+/// A worker bound to one Redis stream and consumer group.
+#[pyclass(name = "RedisConsumer", module = "fsspec_redis")]
+struct PyRedisConsumer(RedisConsumer);
+
+#[pymethods]
+impl PyRedisConsumer {
+    /// Return new deliveries immediately. Each ID remains pending until acknowledged.
+    #[pyo3(signature=(*, count=100))]
+    fn read(&self, py: Python<'_>, count: usize) -> PyResult<Vec<Entry>> {
+        py.detach(|| self.0.read(count)).map_err(error)
+    }
+    /// Return the next cursor, reclaimed entries and deleted IDs. min_idle is in seconds.
+    #[pyo3(signature=(*, min_idle, start="0-0", count=100))]
+    fn reclaim(
+        &self,
+        py: Python<'_>,
+        min_idle: f64,
+        start: &str,
+        count: usize,
+    ) -> PyResult<ClaimPage> {
+        let idle = Duration::try_from_secs_f64(min_idle).map_err(|_| {
+            PyValueError::new_err("min_idle must be finite, nonnegative and in range")
+        })?;
+        py.detach(|| self.0.reclaim(idle, start, count))
+            .map_err(error)
+    }
+    /// Acknowledge a processed ID. Return true if it was pending in this group.
+    fn ack(&self, py: Python<'_>, id: &str) -> PyResult<bool> {
+        py.detach(|| self.0.ack(id)).map_err(error)
+    }
+}
+
 #[pymodule]
 fn fsspec_redis(m: &Bound<'_, PyModule>) -> PyResult<()> {
     #[cfg(feature = "capi")]
@@ -71,5 +124,6 @@ fn fsspec_redis(m: &Bound<'_, PyModule>) -> PyResult<()> {
         fsspec_rs::try_register_filesystem(view.protocol(), RedisFactory(view))
             .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
     }
+    m.add_class::<PyRedisConsumer>()?;
     m.add_class::<RustRedis>()
 }

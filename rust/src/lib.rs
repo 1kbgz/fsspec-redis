@@ -1,7 +1,9 @@
-//! Redis string keys as byte objects and non-consuming pages of Redis Streams.
+//! Redis string keys as byte objects and Redis Streams with explicit consumer groups.
 mod file;
+mod stream;
 use std::collections::BTreeMap;
 use std::sync::Arc;
+pub use stream::{ClaimPage, RedisConsumer};
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use fsspec_rs::{
@@ -71,6 +73,7 @@ fn invalid(msg: &str) -> FsError {
 fn error(e: RedisError) -> FsError {
     match e.code() {
         Some("NOAUTH" | "NOPERM" | "WRONGPASS") => FsError::PermissionDenied(e.to_string()),
+        Some("NOGROUP") => FsError::NotFound(e.to_string()),
         Some("WRONGTYPE") => invalid("Redis key has a different type"),
         _ => FsError::IoError(std::io::Error::other(e)),
     }
@@ -144,7 +147,9 @@ impl RedisFs {
     }
     fn keys_only(&self) -> FsResult<()> {
         if self.view == View::Streams {
-            Err(FsError::NotSupported("stream view is read-only".into()))
+            Err(FsError::NotSupported(
+                "stream file operations are read-only".into(),
+            ))
         } else {
             Ok(())
         }
@@ -286,13 +291,18 @@ fn page(after: Option<&str>, count: usize) -> FsResult<()> {
         return Err(invalid("count must be between 1 and 1000"));
     }
     if let Some(id) = after {
-        if !id.split_once('-').is_some_and(|(ms, seq)| {
-            [ms, seq].iter().all(|s| {
-                !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) && s.parse::<u64>().is_ok()
-            })
-        }) {
-            return Err(invalid("after must be a Redis ms-sequence ID"));
-        }
+        entry_id(id, "after")?;
+    }
+    Ok(())
+}
+
+fn entry_id(id: &str, name: &str) -> FsResult<()> {
+    if !id.split_once('-').is_some_and(|(ms, seq)| {
+        [ms, seq].iter().all(|s| {
+            !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) && s.parse::<u64>().is_ok()
+        })
+    }) {
+        return Err(invalid(&format!("{name} must be a Redis ms-sequence ID")));
     }
     Ok(())
 }
