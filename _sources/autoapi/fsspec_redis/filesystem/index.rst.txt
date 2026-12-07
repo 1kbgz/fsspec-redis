@@ -1,0 +1,357 @@
+fsspec_redis.filesystem
+=======================
+
+.. py:module:: fsspec_redis.filesystem
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   fsspec_redis.filesystem._Writer
+   fsspec_redis.filesystem.RedisFileSystem
+   fsspec_redis.filesystem.RedisStreamFileSystem
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   fsspec_redis.filesystem._metadata
+
+
+Module Contents
+---------------
+
+.. py:function:: _metadata(row)
+
+.. py:class:: _Writer(backend, key, exclusive, autocommit)
+
+   Bases: :py:obj:`io.BytesIO`
+
+
+   Buffered I/O implementation using an in-memory bytes buffer.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: backend
+
+
+   .. py:attribute:: key
+
+
+   .. py:attribute:: exclusive
+
+
+   .. py:attribute:: autocommit
+
+
+   .. py:attribute:: pending
+      :value: None
+
+
+
+   .. py:method:: close()
+
+      Disable all I/O operations.
+
+
+
+   .. py:method:: commit()
+
+
+   .. py:method:: discard()
+
+
+   .. py:method:: __exit__(exc_type, exc_val, exc_tb)
+
+
+   .. py:method:: __del__()
+
+
+.. py:class:: RedisFileSystem(endpoint='localhost:6379/0', *, username=None, password=None, tls=False, **kwargs)
+
+   Bases: :py:obj:`fsspec.spec.AbstractFileSystem`
+
+
+   Read and write Redis strings as byte objects. Slashes group keys into prefixes.
+
+   Create and configure file-system instance
+
+   Instances may be cachable, so if similar enough arguments are seen
+   a new instance is not required. The token attribute exists to allow
+   implementations to cache instances if they wish.
+
+   A reasonable default should be provided if there are no arguments.
+
+   Subclasses should call this method.
+
+   :param use_listings_cache: passed to ``DirCache``, if the implementation supports
+                              directory listing caching. Pass use_listings_cache=False
+                              to disable such caching.
+   :param listings_expiry_time: passed to ``DirCache``, if the implementation supports
+                                directory listing caching. Pass use_listings_cache=False
+                                to disable such caching.
+   :param max_paths: passed to ``DirCache``, if the implementation supports
+                     directory listing caching. Pass use_listings_cache=False
+                     to disable such caching.
+   :param skip_instance_cache: If this is a cachable implementation, pass True here to force
+                               creating a new instance even if a matching instance exists, and prevent
+                               storing this instance.
+   :type skip_instance_cache: bool
+   :param asynchronous:
+   :type asynchronous: bool
+   :param loop:
+   :type loop: asyncio-compatible IOLoop or None
+
+
+   .. py:attribute:: protocol
+      :value: 'redis+kv'
+
+
+
+   .. py:attribute:: root_marker
+      :value: ''
+
+
+
+   .. py:attribute:: endpoint
+      :value: 'localhost:6379/0'
+
+
+
+   .. py:attribute:: backend
+
+
+   .. py:method:: _client_options(kwargs)
+
+
+   .. py:method:: _get_kwargs_from_urls(path)
+      :classmethod:
+
+
+      If kwargs can be encoded in the paths, extract them here
+
+      This should happen before instantiation of the class; incoming paths
+      then should be amended to strip the options in methods.
+
+      Examples may look like an sftp path "sftp://user@host:/my/path", where
+      the user and host should become kwargs and later get stripped.
+
+
+
+   .. py:method:: _strip_protocol(path)
+      :classmethod:
+
+
+      Turn path from fully-qualified to file-system-specific
+
+      May require FS-specific handling, e.g., for relative paths or links.
+
+
+
+   .. py:method:: _key(path)
+
+
+   .. py:method:: unstrip_protocol(name)
+
+      Format FS-specific path to generic, including protocol
+
+
+
+   .. py:method:: ls(path, detail=True, **kwargs)
+
+      List objects at path.
+
+      This should include subdirectories and files at that location. The
+      difference between a file and a directory must be clear when details
+      are requested.
+
+      The specific keys, or perhaps a FileInfo class, or similar, is TBD,
+      but must be consistent across implementations.
+      Must include:
+
+      - full path to the entry (without protocol)
+      - size of the entry, in bytes. If the value cannot be determined, will
+        be ``None``.
+      - type of entry, "file", "directory" or other
+
+      Additional information
+      may be present, appropriate to the file-system, e.g., generation,
+      checksum, etc.
+
+      May use refresh=True|False to allow use of self._ls_from_cache to
+      check for a saved listing and avoid calling the backend. This would be
+      common where listing may be expensive.
+
+      :param path:
+      :type path: str
+      :param detail: if True, gives a list of dictionaries, where each is the same as
+                     the result of ``info(path)``. If False, gives a list of paths
+                     (str).
+      :type detail: bool
+      :param kwargs: information
+      :type kwargs: may have additional backend-specific options, such as version
+
+      :returns: * *List of strings if detail is False, or list of directory information*
+                * *dicts if detail is True.*
+
+
+
+   .. py:method:: info(path, **kwargs)
+
+      Give details of entry at path
+
+      Returns a single dictionary, with exactly the same information as ``ls``
+      would with ``detail=True``.
+
+      The default implementation calls ls and could be overridden by a
+      shortcut. kwargs are passed on to ```ls()``.
+
+      Some file systems might not be able to measure the file's size, in
+      which case, the returned dict will include ``'size': None``.
+
+      :returns: * **dict with keys** (*name (full path in the FS), size (in bytes), type (file,*)
+                * *directory, or something else) and other FS-specific keys.*
+
+
+
+   .. py:method:: cat_file(path, start=None, end=None, **kwargs)
+
+      Get the content of a file
+
+      :param path:
+      :type path: URL of file on this filesystems
+      :param start: Bytes limits of the read. If negative, backwards from end,
+                    like usual python slices. Either can be None for start or
+                    end of file, respectively
+      :type start: int
+      :param end: Bytes limits of the read. If negative, backwards from end,
+                  like usual python slices. Either can be None for start or
+                  end of file, respectively
+      :type end: int
+      :param kwargs:
+      :type kwargs: passed to ``open()``.
+
+
+
+   .. py:method:: pipe_file(path, value, mode='overwrite', **kwargs)
+
+      Set the bytes of given file
+
+
+
+   .. py:method:: rm_file(path)
+
+      Delete a file
+
+
+
+   .. py:method:: cp_file(path1, path2, **kwargs)
+
+
+   .. py:method:: mkdir(path, create_parents=True, **kwargs)
+
+      Create directory entry at path
+
+      For systems that don't have true directories, may create an for
+      this instance only and not touch the real filesystem
+
+      :param path: location
+      :type path: str
+      :param create_parents: if True, this is equivalent to ``makedirs``
+      :type create_parents: bool
+      :param kwargs: may be permissions, etc.
+
+
+
+   .. py:method:: open(path, mode='rb', block_size=None, cache_options=None, compression=None, **kwargs)
+
+      Return a file-like object from the filesystem
+
+      The resultant instance must function correctly in a context ``with``
+      block.
+
+      :param path: Target file
+      :type path: str
+      :param mode: See builtin ``open()``
+                   Mode "x" (exclusive write) may be implemented by the backend. Even if
+                   it is, whether  it is checked up front or on commit, and whether it is
+                   atomic is implementation-dependent.
+      :type mode: str like 'rb', 'w'
+      :param block_size: Some indication of buffering - this is a value in bytes
+      :type block_size: int
+      :param cache_options: Extra arguments to pass through to the cache.
+      :type cache_options: dict, optional
+      :param compression: If given, open file using compression codec. Can either be a compression
+                          name (a key in ``fsspec.compression.compr``) or "infer" to guess the
+                          compression from the filename suffix.
+      :type compression: string or None
+      :param encoding:
+      :type encoding: passed on to TextIOWrapper for text mode
+      :param errors:
+      :type errors: passed on to TextIOWrapper for text mode
+      :param newline:
+      :type newline: passed on to TextIOWrapper for text mode
+
+
+
+   .. py:method:: _open(path, mode='rb', block_size=None, autocommit=True, cache_options=None, **kwargs)
+
+      Return raw bytes-mode file-like from the file-system
+
+
+
+.. py:class:: RedisStreamFileSystem(endpoint='localhost:6379/0', *, username=None, password=None, tls=False, **kwargs)
+
+   Bases: :py:obj:`RedisFileSystem`
+
+
+   Read one bounded page of stream entries, optionally after a Redis entry ID.
+
+   Create and configure file-system instance
+
+   Instances may be cachable, so if similar enough arguments are seen
+   a new instance is not required. The token attribute exists to allow
+   implementations to cache instances if they wish.
+
+   A reasonable default should be provided if there are no arguments.
+
+   Subclasses should call this method.
+
+   :param use_listings_cache: passed to ``DirCache``, if the implementation supports
+                              directory listing caching. Pass use_listings_cache=False
+                              to disable such caching.
+   :param listings_expiry_time: passed to ``DirCache``, if the implementation supports
+                                directory listing caching. Pass use_listings_cache=False
+                                to disable such caching.
+   :param max_paths: passed to ``DirCache``, if the implementation supports
+                     directory listing caching. Pass use_listings_cache=False
+                     to disable such caching.
+   :param skip_instance_cache: If this is a cachable implementation, pass True here to force
+                               creating a new instance even if a matching instance exists, and prevent
+                               storing this instance.
+   :type skip_instance_cache: bool
+   :param asynchronous:
+   :type asynchronous: bool
+   :param loop:
+   :type loop: asyncio-compatible IOLoop or None
+
+
+   .. py:attribute:: protocol
+      :value: 'redis+stream'
+
+
+
+   .. py:method:: _client_options(kwargs)
+
+
+   .. py:method:: read_entries(path, *, after=None, count=100)
+
+      Return (ID, ordered field/value pairs). Field names and values are bytes.
+
+
+

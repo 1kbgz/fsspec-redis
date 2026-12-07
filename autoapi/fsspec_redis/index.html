@@ -27,8 +27,8 @@
     <script src="../../_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="fsspec_redis.fsspec_redis" href="fsspec_redis/index.html" />
-    <link rel="prev" title="test_all" href="../test_all/index.html" />
+    <link rel="next" title="fsspec_redis.filesystem" href="filesystem/index.html" />
+    <link rel="prev" title="API Reference" href="../index.html" />
     <script>
       (function () {
         var root = document.documentElement;
@@ -88,11 +88,6 @@
       
 <ul class="fd-tree">
   <li class="fd-tree-item">
-    <a class="fd-link" href="../test_all/index.html">
-      <span class="fd-link-text">test_all</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
     <details class="fd-folder" open>
       <summary class="fd-folder-summary" title="Toggle section: fsspec_redis">
         <a class="fd-link fd-current" href="#">
@@ -102,6 +97,11 @@
       </summary>
       
 <ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="filesystem/index.html">
+      <span class="fd-link-text">fsspec_redis.filesystem</span>
+    </a>
+  </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="fsspec_redis/index.html">
       <span class="fd-link-text">fsspec_redis.fsspec_redis</span>
@@ -138,13 +138,79 @@
     <a href="#submodules">Submodules</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
-    <a href="#attributes">Attributes</a>
+    <a href="#classes">Classes</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#package-contents">Package Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#fsspec_redis.__version__">__version__</a>
+    <a href="#fsspec_redis.RedisFileSystem">RedisFileSystem</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.protocol">RedisFileSystem.protocol</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.root_marker">RedisFileSystem.root_marker</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.endpoint">RedisFileSystem.endpoint</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.backend">RedisFileSystem.backend</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem._client_options">RedisFileSystem._client_options()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem._get_kwargs_from_urls">RedisFileSystem._get_kwargs_from_urls()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem._strip_protocol">RedisFileSystem._strip_protocol()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem._key">RedisFileSystem._key()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.unstrip_protocol">RedisFileSystem.unstrip_protocol()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.ls">RedisFileSystem.ls()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.info">RedisFileSystem.info()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.cat_file">RedisFileSystem.cat_file()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.pipe_file">RedisFileSystem.pipe_file()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.rm_file">RedisFileSystem.rm_file()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.cp_file">RedisFileSystem.cp_file()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.mkdir">RedisFileSystem.mkdir()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.open">RedisFileSystem.open()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem._open">RedisFileSystem._open()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_redis.RedisStreamFileSystem">RedisStreamFileSystem</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem.protocol">RedisStreamFileSystem.protocol</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem._client_options">RedisStreamFileSystem._client_options()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem.read_entries">RedisStreamFileSystem.read_entries()</a>
   </li>
 </ul>
 </div>
@@ -168,26 +234,310 @@
 <h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading">¶</a></h2>
 <div class="toctree-wrapper compound">
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="filesystem/index.html">fsspec_redis.filesystem</a></li>
 <li class="toctree-l1"><a class="reference internal" href="fsspec_redis/index.html">fsspec_redis.fsspec_redis</a></li>
 </ul>
 </div>
 </section>
-<section id="attributes">
-<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
+<section id="classes">
+<h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_redis.__version__" title="fsspec_redis.__version__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__version__</span></code></a></p></td>
-<td><p></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_redis.RedisFileSystem" title="fsspec_redis.RedisFileSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RedisFileSystem</span></code></a></p></td>
+<td><p>Read and write Redis strings as byte objects. Slashes group keys into prefixes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fsspec_redis.RedisStreamFileSystem" title="fsspec_redis.RedisStreamFileSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RedisStreamFileSystem</span></code></a></p></td>
+<td><p>Read one bounded page of stream entries, optionally after a Redis entry ID.</p></td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="package-contents">
 <h2>Package Contents<a class="headerlink" href="#package-contents" title="Link to this heading">¶</a></h2>
-<dl class="py data">
-<dt class="sig sig-object py" id="fsspec_redis.__version__">
-<span class="sig-prename descclassname"><span class="pre">fsspec_redis.</span></span><span class="sig-name descname"><span class="pre">__version__</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'0.1.0'</span></em><a class="headerlink" href="#fsspec_redis.__version__" title="Link to this definition">¶</a></dt>
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_redis.</span></span><span class="sig-name descname"><span class="pre">RedisFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endpoint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'localhost:6379/0'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tls</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">fsspec.spec.AbstractFileSystem</span></code></p>
+<p>Read and write Redis strings as byte objects. Slashes group keys into prefixes.</p>
+<p>Create and configure file-system instance</p>
+<p>Instances may be cachable, so if similar enough arguments are seen
+a new instance is not required. The token attribute exists to allow
+implementations to cache instances if they wish.</p>
+<p>A reasonable default should be provided if there are no arguments.</p>
+<p>Subclasses should call this method.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>use_listings_cache</strong> – passed to <code class="docutils literal notranslate"><span class="pre">DirCache</span></code>, if the implementation supports
+directory listing caching. Pass use_listings_cache=False
+to disable such caching.</p></li>
+<li><p><strong>listings_expiry_time</strong> – passed to <code class="docutils literal notranslate"><span class="pre">DirCache</span></code>, if the implementation supports
+directory listing caching. Pass use_listings_cache=False
+to disable such caching.</p></li>
+<li><p><strong>max_paths</strong> – passed to <code class="docutils literal notranslate"><span class="pre">DirCache</span></code>, if the implementation supports
+directory listing caching. Pass use_listings_cache=False
+to disable such caching.</p></li>
+<li><p><strong>skip_instance_cache</strong> (<em>bool</em>) – If this is a cachable implementation, pass True here to force
+creating a new instance even if a matching instance exists, and prevent
+storing this instance.</p></li>
+<li><p><strong>asynchronous</strong> (<em>bool</em>)</p></li>
+<li><p><strong>loop</strong> (<em>asyncio-compatible IOLoop</em><em> or </em><em>None</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.protocol">
+<span class="sig-name descname"><span class="pre">protocol</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'redis+kv'</span></em><a class="headerlink" href="#fsspec_redis.RedisFileSystem.protocol" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.root_marker">
+<span class="sig-name descname"><span class="pre">root_marker</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></em><a class="headerlink" href="#fsspec_redis.RedisFileSystem.root_marker" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.endpoint">
+<span class="sig-name descname"><span class="pre">endpoint</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'localhost:6379/0'</span></em><a class="headerlink" href="#fsspec_redis.RedisFileSystem.endpoint" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.backend">
+<span class="sig-name descname"><span class="pre">backend</span></span><a class="headerlink" href="#fsspec_redis.RedisFileSystem.backend" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem._client_options">
+<span class="sig-name descname"><span class="pre">_client_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem._client_options"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem._client_options" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem._get_kwargs_from_urls">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">_get_kwargs_from_urls</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem._get_kwargs_from_urls"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem._get_kwargs_from_urls" title="Link to this definition">¶</a></dt>
+<dd><p>If kwargs can be encoded in the paths, extract them here</p>
+<p>This should happen before instantiation of the class; incoming paths
+then should be amended to strip the options in methods.</p>
+<p>Examples may look like an sftp path “sftp://user&#64;host:/my/path”, where
+the user and host should become kwargs and later get stripped.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem._strip_protocol">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">_strip_protocol</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem._strip_protocol"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem._strip_protocol" title="Link to this definition">¶</a></dt>
+<dd><p>Turn path from fully-qualified to file-system-specific</p>
+<p>May require FS-specific handling, e.g., for relative paths or links.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem._key">
+<span class="sig-name descname"><span class="pre">_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem._key"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem._key" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.unstrip_protocol">
+<span class="sig-name descname"><span class="pre">unstrip_protocol</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem.unstrip_protocol"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem.unstrip_protocol" title="Link to this definition">¶</a></dt>
+<dd><p>Format FS-specific path to generic, including protocol</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.ls">
+<span class="sig-name descname"><span class="pre">ls</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem.ls"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem.ls" title="Link to this definition">¶</a></dt>
+<dd><p>List objects at path.</p>
+<p>This should include subdirectories and files at that location. The
+difference between a file and a directory must be clear when details
+are requested.</p>
+<p>The specific keys, or perhaps a FileInfo class, or similar, is TBD,
+but must be consistent across implementations.
+Must include:</p>
+<ul class="simple">
+<li><p>full path to the entry (without protocol)</p></li>
+<li><p>size of the entry, in bytes. If the value cannot be determined, will
+be <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p>type of entry, “file”, “directory” or other</p></li>
+</ul>
+<p>Additional information
+may be present, appropriate to the file-system, e.g., generation,
+checksum, etc.</p>
+<p>May use refresh=True|False to allow use of self._ls_from_cache to
+check for a saved listing and avoid calling the backend. This would be
+common where listing may be expensive.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em>)</p></li>
+<li><p><strong>detail</strong> (<em>bool</em>) – if True, gives a list of dictionaries, where each is the same as
+the result of <code class="docutils literal notranslate"><span class="pre">info(path)</span></code>. If False, gives a list of paths
+(str).</p></li>
+<li><p><strong>kwargs</strong> (<em>may have additional backend-specific options</em><em>, </em><em>such as version</em>) – information</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><em>List of strings if detail is False, or list of directory information</em></p></li>
+<li><p><em>dicts if detail is True.</em></p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem.info"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem.info" title="Link to this definition">¶</a></dt>
+<dd><p>Give details of entry at path</p>
+<p>Returns a single dictionary, with exactly the same information as <code class="docutils literal notranslate"><span class="pre">ls</span></code>
+would with <code class="docutils literal notranslate"><span class="pre">detail=True</span></code>.</p>
+<p>The default implementation calls ls and could be overridden by a
+shortcut. kwargs are passed on to <code class="docutils literal notranslate"><span class="pre">`ls()</span></code>.</p>
+<p>Some file systems might not be able to measure the file’s size, in
+which case, the returned dict will include <code class="docutils literal notranslate"><span class="pre">'size':</span> <span class="pre">None</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><ul class="simple">
+<li><p><strong>dict with keys</strong> (<em>name (full path in the FS), size (in bytes), type (file,</em>)</p></li>
+<li><p><em>directory, or something else) and other FS-specific keys.</em></p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.cat_file">
+<span class="sig-name descname"><span class="pre">cat_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem.cat_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem.cat_file" title="Link to this definition">¶</a></dt>
+<dd><p>Get the content of a file</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>URL</em><em> of </em><em>file on this filesystems</em>)</p></li>
+<li><p><strong>start</strong> (<em>int</em>) – Bytes limits of the read. If negative, backwards from end,
+like usual python slices. Either can be None for start or
+end of file, respectively</p></li>
+<li><p><strong>end</strong> (<em>int</em>) – Bytes limits of the read. If negative, backwards from end,
+like usual python slices. Either can be None for start or
+end of file, respectively</p></li>
+<li><p><strong>kwargs</strong> (passed to <code class="docutils literal notranslate"><span class="pre">open()</span></code>.)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.pipe_file">
+<span class="sig-name descname"><span class="pre">pipe_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'overwrite'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem.pipe_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem.pipe_file" title="Link to this definition">¶</a></dt>
+<dd><p>Set the bytes of given file</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.rm_file">
+<span class="sig-name descname"><span class="pre">rm_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem.rm_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem.rm_file" title="Link to this definition">¶</a></dt>
+<dd><p>Delete a file</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.cp_file">
+<span class="sig-name descname"><span class="pre">cp_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path2</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem.cp_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem.cp_file" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.mkdir">
+<span class="sig-name descname"><span class="pre">mkdir</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">create_parents</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem.mkdir"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem.mkdir" title="Link to this definition">¶</a></dt>
+<dd><p>Create directory entry at path</p>
+<p>For systems that don’t have true directories, may create an for
+this instance only and not touch the real filesystem</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em>) – location</p></li>
+<li><p><strong>create_parents</strong> (<em>bool</em>) – if True, this is equivalent to <code class="docutils literal notranslate"><span class="pre">makedirs</span></code></p></li>
+<li><p><strong>kwargs</strong> – may be permissions, etc.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem.open">
+<span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'rb'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compression</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem.open"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem.open" title="Link to this definition">¶</a></dt>
+<dd><p>Return a file-like object from the filesystem</p>
+<p>The resultant instance must function correctly in a context <code class="docutils literal notranslate"><span class="pre">with</span></code>
+block.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em>) – Target file</p></li>
+<li><p><strong>mode</strong> (<em>str like 'rb'</em><em>, </em><em>'w'</em>) – See builtin <code class="docutils literal notranslate"><span class="pre">open()</span></code>
+Mode “x” (exclusive write) may be implemented by the backend. Even if
+it is, whether  it is checked up front or on commit, and whether it is
+atomic is implementation-dependent.</p></li>
+<li><p><strong>block_size</strong> (<em>int</em>) – Some indication of buffering - this is a value in bytes</p></li>
+<li><p><strong>cache_options</strong> (<em>dict</em><em>, </em><em>optional</em>) – Extra arguments to pass through to the cache.</p></li>
+<li><p><strong>compression</strong> (<em>string</em><em> or </em><em>None</em>) – If given, open file using compression codec. Can either be a compression
+name (a key in <code class="docutils literal notranslate"><span class="pre">fsspec.compression.compr</span></code>) or “infer” to guess the
+compression from the filename suffix.</p></li>
+<li><p><strong>encoding</strong> (<em>passed on to TextIOWrapper for text mode</em>)</p></li>
+<li><p><strong>errors</strong> (<em>passed on to TextIOWrapper for text mode</em>)</p></li>
+<li><p><strong>newline</strong> (<em>passed on to TextIOWrapper for text mode</em>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisFileSystem._open">
+<span class="sig-name descname"><span class="pre">_open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'rb'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">autocommit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisFileSystem._open"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisFileSystem._open" title="Link to this definition">¶</a></dt>
+<dd><p>Return raw bytes-mode file-like from the file-system</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_redis.RedisStreamFileSystem">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_redis.</span></span><span class="sig-name descname"><span class="pre">RedisStreamFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endpoint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'localhost:6379/0'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tls</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisStreamFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisStreamFileSystem" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#fsspec_redis.RedisFileSystem" title="fsspec_redis.RedisFileSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RedisFileSystem</span></code></a></p>
+<p>Read one bounded page of stream entries, optionally after a Redis entry ID.</p>
+<p>Create and configure file-system instance</p>
+<p>Instances may be cachable, so if similar enough arguments are seen
+a new instance is not required. The token attribute exists to allow
+implementations to cache instances if they wish.</p>
+<p>A reasonable default should be provided if there are no arguments.</p>
+<p>Subclasses should call this method.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>use_listings_cache</strong> – passed to <code class="docutils literal notranslate"><span class="pre">DirCache</span></code>, if the implementation supports
+directory listing caching. Pass use_listings_cache=False
+to disable such caching.</p></li>
+<li><p><strong>listings_expiry_time</strong> – passed to <code class="docutils literal notranslate"><span class="pre">DirCache</span></code>, if the implementation supports
+directory listing caching. Pass use_listings_cache=False
+to disable such caching.</p></li>
+<li><p><strong>max_paths</strong> – passed to <code class="docutils literal notranslate"><span class="pre">DirCache</span></code>, if the implementation supports
+directory listing caching. Pass use_listings_cache=False
+to disable such caching.</p></li>
+<li><p><strong>skip_instance_cache</strong> (<em>bool</em>) – If this is a cachable implementation, pass True here to force
+creating a new instance even if a matching instance exists, and prevent
+storing this instance.</p></li>
+<li><p><strong>asynchronous</strong> (<em>bool</em>)</p></li>
+<li><p><strong>loop</strong> (<em>asyncio-compatible IOLoop</em><em> or </em><em>None</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_redis.RedisStreamFileSystem.protocol">
+<span class="sig-name descname"><span class="pre">protocol</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'redis+stream'</span></em><a class="headerlink" href="#fsspec_redis.RedisStreamFileSystem.protocol" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisStreamFileSystem._client_options">
+<span class="sig-name descname"><span class="pre">_client_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisStreamFileSystem._client_options"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisStreamFileSystem._client_options" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_redis.RedisStreamFileSystem.read_entries">
+<span class="sig-name descname"><span class="pre">read_entries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">after</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_redis/filesystem.html#RedisStreamFileSystem.read_entries"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_redis.RedisStreamFileSystem.read_entries" title="Link to this definition">¶</a></dt>
+<dd><p>Return (ID, ordered field/value pairs). Field names and values are bytes.</p>
+</dd></dl>
+
+</dd></dl>
 
 </section>
 </section>
@@ -195,17 +545,17 @@
 
       </div>
 <nav class="fd-pagination" aria-label="Pagination">
-  <a class="fd-pagination-card fd-pagination-prev" href="../test_all/index.html" title="Previous: test_all">
+  <a class="fd-pagination-card fd-pagination-prev" href="../index.html" title="Previous: API Reference">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m15 18-6-6 6-6"/></svg>
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Previous</span>
-      <span class="fd-pagination-title">test_all</span>
+      <span class="fd-pagination-title">API Reference</span>
     </span>
   </a>
-  <a class="fd-pagination-card fd-pagination-next" href="fsspec_redis/index.html" title="Next: fsspec_redis.fsspec_redis">
+  <a class="fd-pagination-card fd-pagination-next" href="filesystem/index.html" title="Next: fsspec_redis.filesystem">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">fsspec_redis.fsspec_redis</span>
+      <span class="fd-pagination-title">fsspec_redis.filesystem</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>
@@ -229,13 +579,79 @@
     <a href="#submodules">Submodules</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
-    <a href="#attributes">Attributes</a>
+    <a href="#classes">Classes</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#package-contents">Package Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#fsspec_redis.__version__">__version__</a>
+    <a href="#fsspec_redis.RedisFileSystem">RedisFileSystem</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.protocol">RedisFileSystem.protocol</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.root_marker">RedisFileSystem.root_marker</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.endpoint">RedisFileSystem.endpoint</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.backend">RedisFileSystem.backend</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem._client_options">RedisFileSystem._client_options()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem._get_kwargs_from_urls">RedisFileSystem._get_kwargs_from_urls()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem._strip_protocol">RedisFileSystem._strip_protocol()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem._key">RedisFileSystem._key()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.unstrip_protocol">RedisFileSystem.unstrip_protocol()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.ls">RedisFileSystem.ls()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.info">RedisFileSystem.info()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.cat_file">RedisFileSystem.cat_file()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.pipe_file">RedisFileSystem.pipe_file()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.rm_file">RedisFileSystem.rm_file()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.cp_file">RedisFileSystem.cp_file()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.mkdir">RedisFileSystem.mkdir()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem.open">RedisFileSystem.open()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisFileSystem._open">RedisFileSystem._open()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_redis.RedisStreamFileSystem">RedisStreamFileSystem</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem.protocol">RedisStreamFileSystem.protocol</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem._client_options">RedisStreamFileSystem._client_options()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_redis.RedisStreamFileSystem.read_entries">RedisStreamFileSystem.read_entries()</a>
   </li>
 </ul>
 

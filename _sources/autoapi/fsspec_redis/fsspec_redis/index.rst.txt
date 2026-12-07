@@ -9,11 +9,29 @@ Classes
 
 .. autoapisummary::
 
-   fsspec_redis.fsspec_redis.Example
+   fsspec_redis.fsspec_redis.RustRedis
 
 
 Module Contents
 ---------------
 
-.. py:class:: Example(value: str)
+.. py:class:: RustRedis(stream: bool, scope: str, options: dict[str, str])
+
+   .. py:method:: get(key: str) -> bytes
+
+
+   .. py:method:: put(key: str, data: bytes, exclusive: bool) -> None
+
+
+   .. py:method:: remove(key: str) -> None
+
+
+   .. py:method:: ls(key: str, detail: bool) -> list[tuple[str, int, bool]]
+
+
+   .. py:method:: info(key: str) -> tuple[str, int, bool]
+
+
+   .. py:method:: entries(key: str, after: str | None, count: int) -> list[tuple[str, list[tuple[bytes, bytes]]]]
+
 
