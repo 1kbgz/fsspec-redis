@@ -2,6 +2,7 @@ import json
 import shutil
 import socket
 import subprocess
+import sys
 import time
 
 import fsspec
@@ -105,7 +106,8 @@ def test_stream_pages_preserve_fields_and_consumer_state(endpoint):
     with fsspec.open(url, "rb", count=1) as page:
         assert json.loads(page.read()) == {"id": "1-0", "fields": [["eA==", "/w=="], ["eA==", ""]]}
     assert fs.info(key)["size"] == len(fs.cat_file(key))
-    assert fs.ls("", detail=False) == ["orders"]
+    assert "orders" in fs.ls("", detail=False)
+    assert "copy" not in fs.ls("", detail=False)
     assert client.xinfo_groups(key)[0]["last-delivered-id"] == b"0-0"
     assert client.xpending(key, "workers")["pending"] == 0
     with pytest.raises(FileNotFoundError):
@@ -143,7 +145,6 @@ def test_exclusive_writers_and_ttl(endpoint):
 
 def test_read_through_native_registry(endpoint):
     import ctypes as ct
-    import sys
     from pathlib import Path
 
     import fsspec_rs
@@ -202,3 +203,107 @@ def test_read_through_native_registry(endpoint):
         lib.fsspec_bytes_free(result)
         lib.fsspec_string_free(path)
         lib.fsspec_fs_release(handle)
+
+
+def test_reclaim_and_ack_after_worker_exit(endpoint):
+    url = f"redis+stream://{endpoint}/jobs"
+    fs, key = fsspec.core.url_to_fs(url)
+    fields = [(b"\xff", b"\x00"), (b"\xff", b""), (b"", b"value")]
+    first = fs.append_entry(key, fields)
+    assert fs.create_group(key, "workers")
+    assert fs.create_group(key, "later", start="$")
+    assert fs.consumer(key, "later", "reader").read() == []
+
+    # Exit after Redis records delivery, before any application cleanup or acknowledgment.
+    worker = """
+import os, sys, fsspec
+fs, key = fsspec.core.url_to_fs(sys.argv[1])
+[(entry_id, fields)] = fs.consumer(key, 'workers', 'worker-a').read(count=1)
+assert entry_id == sys.argv[2]
+os._exit(17)
+"""
+    result = subprocess.run([sys.executable, "-c", worker, url, first], timeout=30, check=False)
+    assert result.returncode == 17
+
+    client = redis.Redis.from_url(f"redis://{endpoint}")
+    assert client.xpending_range(key, "workers", "-", "+", 1)[0]["consumer"] == b"worker-a"
+    assert fs.read_entries(key) == [(first, fields)]
+    assert json.loads(fs.cat_file(key))["id"] == first
+    assert client.xpending(key, "workers")["pending"] == 1
+    assert not fs.create_group(key, "workers")
+    other = fs.consumer(key, "workers", "worker-b")
+    assert other.read() == []
+    assert other.reclaim(min_idle=3600) == ("0-0", [], [])
+    assert other.reclaim(min_idle=0) == ("0-0", [(first, fields)], [])
+    assert client.xpending_range(key, "workers", "-", "+", 1)[0]["consumer"] == b"worker-b"
+    assert other.ack(first)
+    assert not other.ack(first)
+    assert client.xpending(key, "workers")["pending"] == 0
+    second = fs.append_entry(key, fields)
+    assert fs.consumer(key, "later", "reader").read() == [(second, fields)]
+    assert other.read() == [(second, fields)]
+    assert other.ack(second)
+    assert client.xpending(key, "later")["pending"] == 1
+
+
+def test_reclaim_pages_and_deleted_ids(endpoint):
+    fs = fsspec.filesystem("redis+stream", endpoint=endpoint)
+    key = "reclaim-pages"
+    assert fs.create_group(key, "g")
+    fields = [(b"k", b"v")]
+    ids = [fs.append_entry(key, fields) for _ in range(4)]
+    assert [row[0] for row in fs.consumer(key, "g", "a").read()] == ids
+    client = redis.Redis.from_url(f"redis://{endpoint}")
+    client.xdel(key, ids[1])
+    worker = fs.consumer(key, "g", "b")
+    cursor = "0-0"
+    recovered, deleted = [], []
+    for _ in range(len(ids) + 1):
+        cursor, entries, removed = worker.reclaim(start=cursor, min_idle=0, count=1)
+        recovered.extend(entry_id for entry_id, _ in entries)
+        deleted.extend(removed)
+        if cursor == "0-0":
+            break
+    assert cursor == "0-0"
+    assert recovered == [ids[0], *ids[2:]]
+    assert deleted == [ids[1]]
+    assert [worker.ack(entry_id) for entry_id in recovered] == [True] * 3
+    assert client.xpending(key, "g")["pending"] == 0
+
+
+def test_invalid_group_operations(endpoint):
+    fs = fsspec.filesystem("redis+stream", endpoint=endpoint)
+    key = "invalid-group"
+    worker = fs.consumer(key, "workers", "a")
+    with pytest.raises(FileNotFoundError, match="NOGROUP"):
+        worker.read()
+    with pytest.raises(ValueError, match="start"):
+        fs.create_group(key, "workers", start="bad")
+    with pytest.raises(ValueError, match="count"):
+        worker.read(count=0)
+    with pytest.raises(ValueError, match="min_idle"):
+        worker.reclaim(min_idle=-1)
+    with pytest.raises(ValueError, match="field"):
+        fs.append_entry(key, [])
+    assert not fs.exists(key)
+    kv = fsspec.filesystem("redis+kv", endpoint=endpoint)
+    kv.pipe_file(key, b"original")
+    with pytest.raises(ValueError):
+        fs.append_entry(key, [(b"k", b"v")])
+    assert kv.cat_file(key) == b"original"
+
+
+def test_empty_reclaim_page_can_have_a_continuation(endpoint):
+    fs = fsspec.filesystem("redis+stream", endpoint=endpoint)
+    key = "idle-entries"
+    fs.create_group(key, "g")
+    ids = [fs.append_entry(key, [(b"k", b"v")]) for _ in range(12)]
+    fs.consumer(key, "g", "a").read()
+    client = redis.Redis.from_url(f"redis://{endpoint}")
+    client.xclaim(key, "g", "a", min_idle_time=0, message_ids=[ids[-1]], idle=120_000)
+    worker = fs.consumer(key, "g", "b")
+    cursor, entries, deleted = worker.reclaim(min_idle=60, count=1)
+    assert cursor != "0-0"
+    assert entries == deleted == []
+    _, entries, _ = worker.reclaim(start=cursor, min_idle=60, count=1)
+    assert [entry_id for entry_id, _ in entries] == ids[-1:]

@@ -1,8 +1,9 @@
 import io
+from collections.abc import Sequence
 
 from fsspec.spec import AbstractFileSystem
 
-from .fsspec_redis import RustRedis
+from .fsspec_redis import RedisConsumer, RustRedis
 
 
 def _metadata(row):
@@ -133,7 +134,7 @@ class RedisFileSystem(AbstractFileSystem):
 
 
 class RedisStreamFileSystem(RedisFileSystem):
-    """Read one bounded page of stream entries, optionally after a Redis entry ID."""
+    """Append stream entries, read pages by ID, and open consumer-group workers."""
 
     protocol = "redis+stream"
 
@@ -143,3 +144,15 @@ class RedisStreamFileSystem(RedisFileSystem):
     def read_entries(self, path, *, after=None, count=100):
         """Return (ID, ordered field/value pairs). Field names and values are bytes."""
         return self.backend.entries(self._key(path), after, count)
+
+    def append_entry(self, path: str, fields: Sequence[tuple[bytes, bytes]]) -> str:
+        """Append ordered binary field/value pairs and return the assigned Redis ID."""
+        return self.backend.append_entry(self._key(path), fields)
+
+    def create_group(self, path: str, group: str, *, start: str = "0-0") -> bool:
+        """Create the stream and group if needed. Return False for an existing group."""
+        return self.backend.create_group(self._key(path), group, start)
+
+    def consumer(self, path: str, group: str, name: str) -> RedisConsumer:
+        """Open a worker handle for an existing group."""
+        return self.backend.consumer(self._key(path), group, name)
