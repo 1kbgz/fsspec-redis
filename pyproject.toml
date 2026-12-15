@@ -1,7 +1,7 @@
 [build-system]
 requires = [
     "hatchling",
-    "fsspec-rs>=0.5.0,<0.6",
+    "fsspec-rs>=0.6.0,<0.7",
     "hatch-rs>=0.6.1",
 ]
 build-backend = "hatchling.build"
@@ -32,7 +32,7 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 
-dependencies = ["fsspec", "fsspec-rs>=0.5.0,<0.6"]
+dependencies = ["fsspec", "fsspec-rs>=0.6.0,<0.7"]
 
 [project.optional-dependencies]
 develop = [
