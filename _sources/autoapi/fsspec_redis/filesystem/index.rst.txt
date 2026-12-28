@@ -113,6 +113,9 @@ Module Contents
 
 
 
+   .. py:attribute:: storage_options_type
+
+
    .. py:attribute:: root_marker
       :value: ''
 
@@ -344,6 +347,9 @@ Module Contents
    .. py:attribute:: protocol
       :value: 'redis+stream'
 
+
+
+   .. py:attribute:: storage_options_type
 
 
    .. py:method:: _client_options(kwargs)

@@ -1,0 +1,101 @@
+fsspec_redis._storage_options
+=============================
+
+.. py:module:: fsspec_redis._storage_options
+
+.. autoapi-nested-parse::
+
+   Connection and pagination options for Redis filesystems.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   fsspec_redis._storage_options.pydantic
+   fsspec_redis._storage_options._PYDANTIC_V2
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   fsspec_redis._storage_options.RedisFileSystemOptions
+   fsspec_redis._storage_options.RedisStreamFileSystemOptions
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   fsspec_redis._storage_options._options
+
+
+Module Contents
+---------------
+
+.. py:data:: pydantic
+   :value: None
+
+
+.. py:data:: _PYDANTIC_V2
+
+.. py:function:: _options(cls)
+
+.. py:class:: RedisFileSystemOptions
+
+   Redis connection settings. The URL can supply the endpoint.
+
+
+   .. py:attribute:: endpoint
+      :type:  str
+      :value: 'localhost:6379/0'
+
+
+
+   .. py:attribute:: username
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: password
+      :type:  str | None
+
+
+   .. py:attribute:: tls
+      :type:  bool
+      :value: False
+
+
+
+   .. py:method:: __post_init__()
+
+
+.. py:class:: RedisStreamFileSystemOptions
+
+   Bases: :py:obj:`RedisFileSystemOptions`
+
+
+   Redis connection and stream page options.
+
+
+   .. py:attribute:: after
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: count
+      :type:  int | str
+      :value: 100
+
+
+
+   .. py:method:: __post_init__()
+
+
