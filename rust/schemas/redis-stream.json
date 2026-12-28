@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "tls": {
+      "type": "string",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "default": "false"
+    },
+    "username": {
+      "type": "string"
+    },
+    "password": {
+      "type": "string",
+      "writeOnly": true
+    },
+    "after": {
+      "type": "string",
+      "pattern": "^[0-9]+-[0-9]+$"
+    },
+    "count": {
+      "type": "string",
+      "default": "100",
+      "description": "Page size from 1 through 1000."
+    }
+  },
+  "additionalProperties": false
+}

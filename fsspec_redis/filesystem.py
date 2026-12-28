@@ -3,6 +3,7 @@ from collections.abc import Sequence
 
 from fsspec.spec import AbstractFileSystem
 
+from ._storage_options import RedisFileSystemOptions, RedisStreamFileSystemOptions
 from .fsspec_redis import RedisConsumer, RustRedis
 
 
@@ -50,23 +51,25 @@ class RedisFileSystem(AbstractFileSystem):
     """Read and write Redis strings as byte objects. Slashes group keys into prefixes."""
 
     protocol = "redis+kv"
+    storage_options_type = RedisFileSystemOptions
     root_marker = ""
 
     def __init__(self, endpoint="localhost:6379/0", *, username=None, password=None, tls=False, **kwargs):
+        stream = self.protocol == "redis+stream"
+        page_options = {key: kwargs[key] for key in ("after", "count") if key in kwargs} if stream else {}
+        self.storage_options_type(endpoint=endpoint, username=username, password=password, tls=tls, **page_options)
         options = self._client_options(kwargs)
         unknown = kwargs.keys() - {"use_listings_cache", "listings_expiry_time", "max_paths"}
         if unknown:
             raise TypeError(f"unknown Redis storage options: {', '.join(sorted(unknown))}")
         super().__init__(**kwargs)
-        if not isinstance(tls, bool):
-            raise TypeError("tls must be a boolean")
         options["tls"] = "true" if tls else "false"
         if username is not None:
             options["username"] = username
         if password is not None:
             options["password"] = password
         self.endpoint = endpoint
-        self.backend = RustRedis(self.protocol == "redis+stream", endpoint, options)
+        self.backend = RustRedis(stream, endpoint, options)
 
     def _client_options(self, kwargs):
         return {}
@@ -137,6 +140,7 @@ class RedisStreamFileSystem(RedisFileSystem):
     """Append stream entries, read pages by ID, and open consumer-group workers."""
 
     protocol = "redis+stream"
+    storage_options_type = RedisStreamFileSystemOptions
 
     def _client_options(self, kwargs):
         return {k: str(kwargs.pop(k)) for k in ("after", "count") if k in kwargs}

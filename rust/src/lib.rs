@@ -50,6 +50,16 @@ impl View {
 
 pub struct RedisFactory(pub View);
 
+impl RedisFactory {
+    /// Describes string-valued options for this view. The endpoint comes from the URL.
+    pub fn storage_options_schema(&self) -> &'static str {
+        match self.0 {
+            View::Keys => include_str!("../schemas/redis-kv.json"),
+            View::Streams => include_str!("../schemas/redis-stream.json"),
+        }
+    }
+}
+
 /// The authority and database identify a separate filesystem instance.
 pub fn scope(path: &str) -> &str {
     path.match_indices('/')
@@ -419,6 +429,18 @@ impl FileSystem for RedisFs {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn storage_options_schema_describes_stream_options_only_for_streams() {
+        let keys: serde_json::Value =
+            serde_json::from_str(RedisFactory(View::Keys).storage_options_schema()).unwrap();
+        let streams: serde_json::Value =
+            serde_json::from_str(RedisFactory(View::Streams).storage_options_schema()).unwrap();
+        assert!(keys["properties"].get("count").is_none());
+        assert_eq!(streams["properties"]["count"]["type"], "string");
+        assert_eq!(streams["properties"]["password"]["writeOnly"], true);
+        assert!(keys["properties"].get("endpoint").is_none());
+    }
+
     use super::*;
     #[test]
     fn registry_scopes_separate_databases_and_hosts() {
